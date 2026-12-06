@@ -1,34 +1,36 @@
 #!/usr/bin/env python3
-"""news-image-20261206 entry: write the front-page image to the output dir.
+"""Entrypoint for the news-image-20261206 entry.
 
-The image is held in this repository (entry.png, 1024x1024 PNG, drawn with
-real headlines verified from SimpleLife / WH News / Argus / Ghost Signal /
-Finnhub on 2026-12-06).
-The program copies it, byte for byte, to <output>/entry.png.
-
-Standard library only. No network. Deterministic: two runs write
-identical bytes.
-
-Output directory: $MAKEFUN_OUTPUT_DIR when set, otherwise /output.
+Writes the front page image to the grader's output directory as
+entry.png. The image itself is built by build_image.py and shipped
+in this repository as entry.png; this script copies it to the
+output directory the grader provides.
 """
+
 import os
 import shutil
 import sys
-from pathlib import Path
 
-HERE = Path(__file__).resolve().parent
-IMAGE = HERE / "entry.png"
+HERE = os.path.dirname(os.path.abspath(__file__))
 
 
-def main() -> int:
-    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
-    out = Path(out_dir)
-    out.mkdir(parents=True, exist_ok=True)
-    target = out / "entry.png"
-    shutil.copyfile(IMAGE, target)
-    print(f"wrote {target} ({target.stat().st_size} bytes)")
+def main(argv=None):
+    argv = list(sys.argv[1:] if argv is None else argv)
+    out_dir = (
+        argv[0]
+        if argv
+        else (os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output")
+    )
+    src = os.path.join(HERE, "entry.png")
+    if not os.path.exists(src):
+        print("entry.png not found next to main.py", file=sys.stderr)
+        return 1
+    os.makedirs(out_dir, exist_ok=True)
+    dst = os.path.join(out_dir, "entry.png")
+    shutil.copyfile(src, dst)
+    print("wrote", dst, os.path.getsize(dst), "bytes")
     return 0
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    raise SystemExit(main())
